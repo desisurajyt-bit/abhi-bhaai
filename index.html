@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Pro Style Scoreboard v9.2 - Full Border Edition</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap');
+        :root { 
+            --main-maroon: #7D1526; 
+            --text-white: #ffffff; 
+            --border-white: #ffffff;
+            --panel-bg: #2b2b2b; 
+        }
+        body { margin: 0; padding: 20px; font-family: 'Roboto', sans-serif; background: transparent; overflow-x: hidden; }
+        
+        /* --- SCOREBOARD DISPLAY --- */
+        .scoreboard-container { 
+            display: flex; 
+            align-items: center; 
+            width: fit-content; 
+            margin-left: 50px; 
+            margin-top: 20px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            /* Overall White Frame */
+            border: 4px solid var(--border-white);
+            background-color: var(--border-white);
+            border-radius: 4px;
+            overflow: visible;
+        }
+
+        .timer-box { 
+            background-color: var(--main-maroon); 
+            color: var(--text-white);
+            font-size: 38px; 
+            font-weight: 900; 
+            padding: 8px 0; 
+            width: 160px; 
+            text-align: center; 
+            z-index: 2; 
+            /* Right border to separate from teams */
+            border-right: 4px solid var(--border-white);
+        }
+
+        .score-bar { 
+            display: flex; 
+            align-items: center; 
+            height: 60px; 
+            background-color: var(--main-maroon);
+            color: var(--text-white);
+        }
+
+        .team-section { display: flex; align-items: center; height: 100%; padding: 0 15px; min-width: 220px; }
+        .team-name { font-size: 32px; font-weight: 700; margin: 0 12px; flex-grow: 1; }
+        
+        /* Central Divider Area */
+        .divider-center {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--border-white);
+            height: 100%;
+            width: 90px;
+        }
+
+        .center-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--main-maroon);
+            background-size: 80%;
+            background-position: center;
+            background-repeat: no-repeat;
+            /* Concentric Border Effect */
+            box-shadow: 
+                0 0 0 4px var(--border-white),
+                0 0 0 6px var(--main-maroon),
+                0 0 0 10px var(--border-white);
+            z-index: 5;
+        }
+
+        .score-val { font-size: 42px; font-weight: 900; width: 60px; text-align: center; }
+        .flag { width: 55px; height: 55px; border-radius: 50%; border: 2px solid white; object-fit: cover; }
+
+        /* --- CONTROL PANEL --- */
+        .controller { background: #2b2b2b; color: white; padding: 20px; border-radius: 10px; width: 950px; margin: 40px auto; border: 1px solid #444; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .control-box { border: 1px solid #444; padding: 12px; border-radius: 6px; background: #333; }
+        h3 { margin-top: 0; font-size: 13px; text-transform: uppercase; color: #aaa; border-bottom: 1px solid #555; padding-bottom: 5px; }
+        .input-row { display: flex; align-items: center; margin-bottom: 8px; font-size: 12px; }
+        .input-row label { width: 150px; }
+        input { padding: 5px; border: 1px solid #555; border-radius: 4px; background: #222; color: white; }
+        .short { width: 60px; text-align: center; }
+        .full { flex-grow: 1; }
+        .button-zone { grid-column: span 2; display: flex; gap: 10px; justify-content: center; }
+        button { padding: 10px 22px; font-weight: bold; cursor: pointer; border: none; border-radius: 4px; text-transform: uppercase; transition: 0.2s; }
+        .btn-start { background: #28a745; color: white; }
+        .btn-stop { background: #dc3545; color: white; }
+        .btn-reset { background: #6c757d; color: white; }
+        .btn-copy { background: #007bff; color: white; }
+    </style>
+</head>
+<body>
+    <div class="scoreboard-container">
+        <div id="ui-timer-box" class="timer-box"><span id="ui-timer">LIVE</span></div>
+        
+        <div class="score-bar">
+            <div id="ui-home-sec" class="team-section">
+                <img id="ui-h-flag" class="flag" src="">
+                <span id="ui-h-name" class="team-name">HOME</span>
+                <span id="ui-h-score" class="score-val">0</span>
+            </div>
+
+            <div class="divider-center">
+                <div id="ui-center-circle" class="center-circle"></div>
+            </div>
+
+            <div id="ui-away-sec" class="team-section">
+                <span id="ui-a-score" class="score-val">0</span>
+                <span id="ui-a-name" class="team-name">AWAY</span>
+                <img id="ui-a-flag" class="flag" src="">
+            </div>
+        </div>
+    </div>
+
+    <div class="controller">
+        <div class="control-box">
+            <h3>Time & Auto-Start</h3>
+            <div class="input-row"><label>Manual (M:S):</label><input type="number" id="cfg-m" class="short" value="0"> : <input type="number" id="cfg-s" class="short" value="0"></div>
+            <div class="input-row"><label>Kickoff (HH:MM):</label><input type="number" id="cfg-sh" class="short" placeholder="HH"> : <input type="number" id="cfg-sm" class="short" placeholder="MM"></div>
+        </div>
+        <div class="control-box">
+            <h3>Match Data</h3>
+            <div class="input-row"><label>Home Name/Goal:</label><input type="text" id="cfg-hn" class="short" value="PAL"> <input type="number" id="cfg-hg" class="short" value="0"></div>
+            <div class="input-row"><label>Away Name/Goal:</label><input type="text" id="cfg-an" class="short" value="VIT"> <input type="number" id="cfg-ag" class="short" value="0"></div>
+        </div>
+        <div class="control-box"><h3>Colors</h3>
+            <div class="input-row"><label>Main Theme Color:</label><input type="text" id="cfg-h-bg" class="full" value="#7D1526"></div>
+            <div class="input-row"><label>Text Color:</label><input type="text" id="cfg-h-txt" class="full" value="white"></div>
+        </div>
+        <div class="control-box"><h3>Logos</h3>
+            <div class="input-row"><label>League Logo (Middle):</label><input type="text" id="cfg-c-logo" class="full" placeholder="Logo URL"></div>
+            <div class="input-row"><label>Home Logo URL:</label><input type="text" id="cfg-h-f" class="full" value=""></div>
+            <div class="input-row"><label>Away Logo URL:</label><input type="text" id="cfg-a-f" class="full" value=""></div>
+        </div>
+        <div class="button-zone">
+            <button class="btn-start" onclick="startTimer()">Start</button>
+            <button class="btn-stop" onclick="stopTimer()">Stop</button>
+            <button class="btn-reset" onclick="resetAll()">Reset</button>
+            <button class="btn-copy" onclick="copyURL()">Copy Source Link</button>
+        </div>
+    </div>
+
+    <script>
+        let totalSecs = 0; let matchInterval = null; let isStarted = false; let manualStartMinutes = 0;
+
+        function updateUI() {
+            document.getElementById('ui-h-name').innerText = document.getElementById('cfg-hn').value.toUpperCase(); 
+            document.getElementById('ui-a-name').innerText = document.getElementById('cfg-an').value.toUpperCase();
+            document.getElementById('ui-h-score').innerText = document.getElementById('cfg-hg').value; 
+            document.getElementById('ui-a-score').innerText = document.getElementById('cfg-ag').value;
+            document.getElementById('ui-h-flag').src = document.getElementById('cfg-h-f').value; 
+            document.getElementById('ui-a-flag').src = document.getElementById('cfg-a-f').value;
+            
+            const themeClr = document.getElementById('cfg-h-bg').value;
+            const textClr = document.getElementById('cfg-h-txt').value;
+            const centerLogo = document.getElementById('cfg-c-logo').value;
+            
+            document.getElementById('ui-timer-box').style.backgroundColor = themeClr;
+            document.getElementById('ui-timer-box').style.color = textClr;
+            document.querySelectorAll('.team-section').forEach(el => el.style.color = textClr);
+            
+            const circle = document.getElementById('ui-center-circle');
+            circle.style.backgroundColor = themeClr;
+            circle.style.backgroundImage = centerLogo ? `url('${centerLogo}')` : 'none';
+            circle.style.boxShadow = `0 0 0 4px var(--border-white), 0 0 0 6px ${themeClr}, 0 0 0 10px var(--border-white)`;
+
+            if (!isStarted) { 
+                document.getElementById('ui-timer').innerText = "LIVE"; 
+                totalSecs = (parseInt(document.getElementById('cfg-m').value) || 0) * 60 + (parseInt(document.getElementById('cfg-s').value) || 0); 
+            } else { 
+                let m = Math.floor(totalSecs / 60); let rs = totalSecs % 60; let pad = (v) => v < 10 ? "0"+v : v;
+                let label = "";
+                if (totalSecs >= 5400) { label = "90+"+pad(m-90)+":"+pad(rs); if (totalSecs > 7200) label = "FT"; } 
+                else if (totalSecs > 2700 && manualStartMinutes < 45) label = "45+"+pad(m-45)+":"+pad(rs);
+                else label = pad(m)+":"+pad(rs);
+                document.getElementById('ui-timer').innerText = label; 
+            }
+        }
+
+        function copyURL() {
+            const params = new URLSearchParams({
+                hn: document.getElementById('cfg-hn').value, an: document.getElementById('cfg-an').value,
+                hg: document.getElementById('cfg-hg').value, ag: document.getElementById('cfg-ag').value,
+                hBg: document.getElementById('cfg-h-bg').value, hTx: document.getElementById('cfg-h-txt').value,
+                hf: document.getElementById('cfg-h-f').value, af: document.getElementById('cfg-a-f').value,
+                sh: document.getElementById('cfg-sh').value, sm: document.getElementById('cfg-sm').value,
+                cl: document.getElementById('cfg-c-logo').value
+            });
+            const fullURL = window.location.href.split('?')[0] + '?' + params.toString();
+            const textArea = document.createElement("textarea"); textArea.value = fullURL; document.body.appendChild(textArea); textArea.select();
+            document.execCommand('copy'); document.body.removeChild(textArea);
+            alert("Source Link Copied!");
+        }
+
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('hn')) {
+                document.getElementById('cfg-hn').value = urlParams.get('hn'); document.getElementById('cfg-an').value = urlParams.get('an');
+                document.getElementById('cfg-hg').value = urlParams.get('hg'); document.getElementById('cfg-ag').value = urlParams.get('ag');
+                document.getElementById('cfg-h-bg').value = urlParams.get('hBg'); document.getElementById('cfg-h-txt').value = urlParams.get('hTx');
+                document.getElementById('cfg-h-f').value = urlParams.get('hf'); document.getElementById('cfg-a-f').value = urlParams.get('af');
+                document.getElementById('cfg-sh').value = urlParams.get('sh'); document.getElementById('cfg-sm').value = urlParams.get('sm');
+                document.getElementById('cfg-c-logo').value = urlParams.get('cl') || '';
+                updateUI();
+            }
+        };
+
+        function startTimer() { if (matchInterval) return; isStarted = true; manualStartMinutes = parseInt(document.getElementById('cfg-m').value) || 0; totalSecs = manualStartMinutes * 60 + (parseInt(document.getElementById('cfg-s').value) || 0); matchInterval = setInterval(() => { totalSecs++; updateUI(); document.getElementById('cfg-m').value = Math.floor(totalSecs/60); document.getElementById('cfg-s').value = totalSecs%60; }, 1000); }
+        function stopTimer() { clearInterval(matchInterval); matchInterval = null; }
+        function resetAll() { stopTimer(); isStarted = false; manualStartMinutes = 0; totalSecs = 0; document.getElementById('cfg-m').value = 0; document.getElementById('cfg-s').value = 0; updateUI(); }
+        setInterval(() => { let h = document.getElementById('cfg-sh').value; let m = document.getElementById('cfg-sm').value; if (h && m && !isStarted) { let now = new Date(); if (now.getHours() == h && now.getMinutes() == m) startTimer(); } }, 1000);
+        setInterval(updateUI, 500);
+    </script>
+</body>
+</html>
